@@ -58,10 +58,12 @@ dpkg -i *.deb
 
 <details>
 <summary>Other resources I found</summary>
+
 - For ubuntu an [APT repository](https://docs.openvino.ai/2025/get-started/install-openvino/install-openvino-apt.html)
 - Or [build by source](https://www.intel.com/content/www/us/en/support/articles/000094846/boards-and-kits.html)
 - There may also be [additional configuration for using the iGPU](https://docs.openvino.ai/2025/get-started/install-openvino/configurations/configurations-intel-gpu.html) needed
 - Since this cpu is pretty old it is [considered legacy](https://github.com/intel/compute-runtime/blob/master/LEGACY_PLATFORMS.md)
+
 </details>
 
 Verify hashcat works by running an example for a second.
