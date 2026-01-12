@@ -40,4 +40,5 @@ Video transcoding basically as written in the debian wiki.
 For machine-learning I couldn't find an existing package.
 - For ubuntu they offer an [APT repository](https://docs.openvino.ai/2025/get-started/install-openvino/install-openvino-apt.html)
 - All others either [use snap](https://snapcraft.io/openvino-toolkit-2404) or [build by source](https://www.intel.com/content/www/us/en/support/articles/000094846/boards-and-kits.html)
+- There may also be needed [additional configuration for using the iGPU](https://docs.openvino.ai/2025/get-started/install-openvino/configurations/configurations-intel-gpu.html)
 - Set `DEVICE=openvino` in `machine-learning.env` and restart the service
