@@ -25,6 +25,8 @@ Only affects service `immich-machine-learning`. In general it is required:
 
 You can verify whether the driver is working using the package `hashcat` or [downloading hashcat](https://hashcat.net/hashcat/) - the downloaded version comes with example scripts. Please update this if there's a better/easier way to verify this. In the end hopefully hardware accelerated machine learning works.
 
+_proxmox community scripts for [installing immich](https://github.com/community-scripts/ProxmoxVE/blob/main/install/immich-install.sh) may be useful to find required tweaks_
+
 # Guides and How-to's to specific hardware
 
 ## Intel Core 6th-gen (here: i5-6500)
