@@ -79,4 +79,12 @@ So we also need to set python to 3.11 by setting `UV_PYTHON=3.11.14` in `machine
 > executable stack as shared object requires: Invalid
 > argument
 
-...
+According to [this issue](https://github.com/astral-sh/uv/issues/5589) they just patch it:
+```
+apt-get install patchelf
+patchelf --clear-execstack /var/cache/immich/uv/venv/lib/python3.11/site-packages/onnxruntime/capi/onnxruntime_pybind11_state.cpython-311-x86_64-linux-gnu.so
+```
+
+And after a last restart `immich-machine-learning` service finally boots up ok:
+
+> INFO     Application startup complete.
