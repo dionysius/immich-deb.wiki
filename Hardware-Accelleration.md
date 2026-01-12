@@ -31,13 +31,18 @@ You can verify whether the driver is working using the package `hashcat` or [dow
 
 Overall: you can use `intel_gpu_top` from package `intel-gpu-tools` to see gpu activity.
 
-Video transcoding basically as written in the debian wiki.
+### Video transcoding
+
+Basically as written in the debian wiki.
+
 - Install `i965-va-driver`
 - Add `LIBVA_DRIVER_NAME=i965` to `/etc/environment` (by default they try the newer driver for newer CPU's)
 - Restart terminal
 - `vainfo` should now show directly transcoding capabilities
 
-For machine-learning I couldn't find an existing package and it's pretty confusing to navigate around and find the right packages. In the end I used the links [immich uses in the docker image](https://github.com/immich-app/immich/blob/main/machine-learning/Dockerfile#L91):
+### machine learning
+
+I couldn't find an existing package and it's pretty confusing to navigate around and find the right packages. In the end I used the links [immich uses in the docker image](https://github.com/immich-app/immich/blob/main/machine-learning/Dockerfile#L91):
 
 ```bash
 mkdir intel && cd intel
