@@ -66,7 +66,7 @@ journalctl -u immich-machine-learning.service
 
 All configuration files are located in `/etc/immich/`:
 
-- **`/etc/immich/server.env`** - Main server configuration (database, host, port)
+- **`/etc/immich/server.env`** - Main server configuration (including credentials to postgresql and redis)
 - **`/etc/immich/machine-learning.env`** - Machine learning service settings
 
 Each file contains detailed comments and links to help you understand the available options.
