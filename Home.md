@@ -6,8 +6,8 @@ The guides are focused on topics related to the packages. For all other immich-r
 
 ## Getting Started
 
-- **[Installation Guide](Installation)** - Quick and advanced installation instructions
-- **[Configuration Guide](Configuration)** - Basic setup and configuration options
+- **[Installation](Installation)** - Quick and advanced installation instructions
+- **[Configuration](Configuration)** - Basic setup and configuration options
 - **[External Libraries](External-Libraries)** - Configure access to media stored outside the default data directory
 - **[Hardware Acceleration](Hardware-Acceleration)** - Setup GPU acceleration for transcoding and machine learning
 
