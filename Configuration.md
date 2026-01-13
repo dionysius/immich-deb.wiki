@@ -71,23 +71,9 @@ All configuration files are located in `/etc/immich/`:
 
 Each file contains detailed comments and links to help you understand the available options.
 
-### Data Directory
+By default, immich stores your media files in: `/var/lib/immich/data`. This is where your photos, videos, and other uploaded content will be stored.
 
-By default, immich stores your media files in:
-
-```text
-/var/lib/immich/data
-```
-
-This is where your photos, videos, and other uploaded content will be stored.
-
-### Web Interface Access
-
-By default, the web interface is accessible at:
-
-```text
-http://localhost:2283
-```
+By default, the web interface is accessible at: `http://localhost:2283`
 
 ### Network Configuration
 
