@@ -8,7 +8,9 @@ In general, external media can be added in any way you prefer. The key requireme
 1. The folders must be accessible by the immich user
 2. The `immich-server` service needs `ReadWritePaths=` entries for those locations in its systemd configuration if they are outside of `/var/lib/immich`
 
-Suggestion: Keep the structure in `/var/lib/immich/data` as-is, `immich` is the owner of this folder and its structure, only remap (for e.g. backup purposes). Alongside (e.g. `/var/lib/immich/external`) is ok.
+Suggestion: Keep the structure in `/var/lib/immich/data` as-is, `immich` is the owner of this folder and its structure, only remap (for e.g. backup purposes). Alongside (e.g. `/var/lib/immich/external`) should be ok.
+
+Once the directories are accessible to the service, you can add them as external libraries in the Immich web interface. For detailed information on using external libraries, refer to the [Official Immich Documentation](https://docs.immich.app/features/libraries).
 
 ## Common Scenarios
 
@@ -133,7 +135,3 @@ You can test if the external directory is accessible by the service:
    ```
 
 2. If this fails, check directory permissions and ownership
-
-## Adding External Libraries in Immich
-
-Once the directories are accessible to the service, you can add them as external libraries in the Immich web interface. For detailed information on using external libraries, refer to the [Official Immich Documentation](https://docs.immich.app/features/libraries).
