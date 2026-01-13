@@ -1,5 +1,3 @@
-# Configuration Guide
-
 This guide covers basic configuration and setup after installing immich using the Debian packages.
 
 ## Initial Setup
