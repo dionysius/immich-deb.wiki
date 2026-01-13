@@ -8,6 +8,8 @@ In general, external media can be added in any way you prefer. The key requireme
 1. The folders must be accessible by the immich user
 2. The `immich-server` service needs `ReadWritePaths=` entries for those locations in its systemd configuration if they are outside of `/var/lib/immich`
 
+Suggestion: Keep the structure in `/var/lib/immich/data` as-is, `immich` is the owner of this folder and its structure, only remap (for e.g. backup purposes). Alongside (e.g. `/var/lib/immich/external`) is ok.
+
 ## Common Scenarios
 
 You may want to store your media on external storage for various reasons:
@@ -69,9 +71,9 @@ Instead of granting access to external paths, you can use systemd bind mounts to
 
    ```ini
    [Service]
-   # Bind mount external directories into data folder
+   # Bind mount external directories
    BindPaths=/mnt/data/library:/var/lib/immich/data/library
-   BindPaths=/mnt/photos/vacation:/var/lib/immich/data/vacation
+   BindPaths=/mnt/photos/vacation:/var/lib/immich/external/vacation
    ```
 
 3. Reload systemd and restart the service:
@@ -85,10 +87,11 @@ Instead of granting access to external paths, you can use systemd bind mounts to
 
 If you prefer to use symlinks to point to external storage:
 
-1. Create the symlink from within the immich data directory:
+1. Create the symlinks:
 
    ```bash
-   sudo ln -s /mnt/data/photos /var/lib/immich/data/external-photos
+   sudo -u immich -- ln -s /mnt/data/library /var/lib/immich/data/library
+   sudo -u immich -- ln -s /mnt/photos/vacation /var/lib/immich/external/vacation
    ```
 
 2. Follow **Solution 1** above to grant the service access to the symlink target (`/mnt/data/photos`)
@@ -126,7 +129,7 @@ You can test if the external directory is accessible by the service:
 1. Try to create a test file in the external directory as the immich user:
 
    ```bash
-   sudo -u immich touch /mnt/data/photos/test.txt
+   sudo -u immich -- touch /mnt/data/photos/test.txt
    ```
 
 2. If this fails, check directory permissions and ownership
