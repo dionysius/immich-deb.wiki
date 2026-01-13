@@ -73,7 +73,7 @@ After installation:
 2. The data folder is at `/var/lib/immich/data`
 3. The web interface is accessible at `http://localhost:2283`
 
-**Next step:** See the [Configuration](Configuration.md) page for initial setup and customization.
+**Next step:** See the [Configuration](Configuration) page for initial setup and customization.
 
 ## Alternative Installation Methods
 

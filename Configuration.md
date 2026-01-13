@@ -183,7 +183,7 @@ sudo systemctl restart immich-server.service
 
 ## Next Steps
 
-- See [External Libraries](External_libraries.md) for configuring access to media stored outside the default data directory
-- See [Hardware Acceleration](Hardware-Acceleration.md) for GPU acceleration setup
+- See [External Libraries](External_libraries) for configuring access to media stored outside the default data directory
+- See [Hardware Acceleration](Hardware-Acceleration) for GPU acceleration setup
 - Visit the [Official Immich Documentation](https://docs.immich.app/) for user guides and features
 - Join the community on [GitHub Discussions](https://github.com/dionysius/immich-deb/discussions) for help and tips
