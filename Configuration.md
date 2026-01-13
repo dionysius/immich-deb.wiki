@@ -1,3 +1,4 @@
+<!-- markdownlint-disable MD041 -->
 This guide covers basic configuration and setup after installing immich using the Debian packages.
 
 ## Initial Setup
@@ -77,6 +78,10 @@ By default, the web interface is accessible at: `http://localhost:2283`
 
 ### Network Configuration
 
+#### Using a Reverse Proxy
+
+For production use it's strongly recommended to use a reverse proxy with TLS/HTTPS. For detailed reverse proxy configuration examples see the [Official Immich Reverse Proxy Documentation](https://docs.immich.app/administration/reverse-proxy).
+
 #### Allow Access from Local Network
 
 To access immich from other devices on your network, update the host setting in `/etc/immich/immich-server.env`:
@@ -85,7 +90,7 @@ To access immich from other devices on your network, update the host setting in 
 IMMICH_HOST=0.0.0.0
 ```
 
-⚠️ **Warning**: This allows immich to be accessed from your entire network. Make sure your network is secure.
+⚠️ **Warning**: This allows immich to be accessed from your entire network.
 
 Restart the service after making changes:
 

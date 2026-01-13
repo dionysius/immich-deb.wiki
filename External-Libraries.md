@@ -1,5 +1,4 @@
-# External Libraries
-
+<!-- markdownlint-disable MD041 -->
 This guide covers how to configure immich to access media files stored outside the default data directory.
 
 ## Overview

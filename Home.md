@@ -1,3 +1,4 @@
+<!-- markdownlint-disable MD041 -->
 Welcome to the **immich-deb** wiki!
 
 This wiki provides guides for installing and configuring [immich](https://immich.app/) using native Debian packages without Docker. The [immich-deb project](https://github.com/dionysius/immich-deb) provides easy-to-install and highly configurable Debian packages for running immich on your system natively. It supports both simple all-in-one installations and customized setups where any server component can be installed separately.

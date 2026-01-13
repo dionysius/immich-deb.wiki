@@ -1,3 +1,4 @@
+<!-- markdownlint-disable MD041 -->
 This guide covers the installation of immich using the Debian packages from [apt.crunchy.run](https://apt.crunchy.run/immich/). Please read the important warnings posted there.
 
 ## Prerequisites

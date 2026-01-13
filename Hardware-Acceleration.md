@@ -1,6 +1,4 @@
-<!-- markdownlint-disable MD024 MD033 -->
-# Hardware Acceleration
-
+<!-- markdownlint-disable MD041 MD024 MD033 -->
 Immich supports hardware acceleration for two distinct workloads, each improving performance while reducing CPU load:
 
 - **[Video Transcoding](https://docs.immich.app/features/hardware-transcoding)** - Accelerates video encoding/decoding for playback and thumbnail generation
