@@ -13,8 +13,6 @@ Only affects service `immich-server`. In general it is required:
 
 The Debian wiki page to [HardwareVideoAcceleration](https://wiki.debian.org/HardwareVideoAcceleration) is excellent - especially section "Checking hardware support" to verify your installation. Using `vainfo` you can check whether your hardware is detected and what encoding and decoding features it has.
 
-If the driver is installed, `vainfo` is happy and `immich-server` has been restarted since, then hardware accelerated video trancoding should work.
-
 ## Machine learning
 
 Only affects service `immich-machine-learning`. In general it is required:
