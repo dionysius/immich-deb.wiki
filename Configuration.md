@@ -162,14 +162,6 @@ sudo systemctl daemon-reload
 sudo systemctl restart immich-server.service
 ```
 
-## Security Best Practices
-
-- **Never expose immich directly to the internet** - Always use a reverse proxy with TLS
-- **Use strong passwords** - Generate secure passwords for database credentials
-- **Keep backups** - Regularly backup your database and media files
-- **Update regularly** - Keep immich and its dependencies up to date
-- **Review configuration files** - Understand each setting before changing it
-
 ## Next Steps
 
 - See [External Libraries](External_libraries) for configuring access to media stored outside the default data directory
