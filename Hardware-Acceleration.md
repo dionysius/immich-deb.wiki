@@ -18,7 +18,7 @@ Video transcoding acceleration affects the `immich-server` service and uses your
 
 #### Verification
 
-The Debian wiki page on [HardwareVideoAcceleration](https://wiki.debian.org/HardwareVideoAcceleration) provides excellent guidance, particularly the "Checking hardware support" section. Use `vainfo` to verify your hardware is detected and check which encoding/decoding capabilities are available.
+The Debian wiki page on [HardwareVideoAcceleration](https://wiki.debian.org/HardwareVideoAcceleration) provides excellent guidance. Use `vainfo` to verify your hardware is detected and check which encoding/decoding capabilities are available.
 
 You can monitor GPU utilization during transcoding using:
 
