@@ -69,7 +69,7 @@ Follow the instructions from the Debian wiki with these specific adjustments:
     LIBVA_DRIVER_NAME=i965
     ```
 
-    **Note:** By default, the system attempts to use the newer iHD driver designed for newer CPUs. This setting forces the use of the i965 driver which is compatible with 6th generation Intel processors.
+    **Note:** By default, the system attempts to use the newer iHD driver designed for newer CPUs (falls back to the old one if failed). This setting forces the use of the i965 driver directly which is compatible with 6th generation Intel processors.
 
 3. Restart your terminal session or log out and back in to apply the environment variable.
 
