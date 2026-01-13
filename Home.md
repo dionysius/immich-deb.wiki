@@ -17,8 +17,8 @@ The guides are focused on topics related to the packages. For all other immich-r
 - **[Official Immich Documentation](https://docs.immich.app/)** - User guides and feature documentation
 - **[APT Repository](https://apt.crunchy.run/immich/)** - Package downloads and repository information
 - **[GitHub Repository](https://github.com/dionysius/immich-deb)** - Source code and releases
-- **[Issues](https://github.com/dionysius/immich-deb/issues)** - Report bugs and problems
-- **[Discussions](https://github.com/dionysius/immich-deb/discussions)** - Community support and questions
+- **[Official Help Page](https://docs.immich.app/overview/help)** - For issues with immich
+- **[Issues](https://github.com/dionysius/immich-deb/issues) and [Discussions](https://github.com/dionysius/immich-deb/discussions)** - For issues with or related to these packages
 
 ## Contributing
 
