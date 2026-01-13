@@ -96,7 +96,7 @@ If you prefer to use symlinks to point to external storage:
    sudo -u immich -- ln -s /mnt/photos/vacation /var/lib/immich/external/vacation
    ```
 
-2. Follow **Solution 1** above to grant the service access to the symlink target (`/mnt/data/photos`)
+2. Follow **Option 1** above to grant the service access to the symlink target (`/mnt/data/photos`)
 
 ## Troubleshooting
 
