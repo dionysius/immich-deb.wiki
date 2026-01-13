@@ -1,0 +1,137 @@
+# External Libraries
+
+This guide covers how to configure immich to access media files stored outside the default data directory.
+
+## Overview
+
+In general, external media can be added in any way you prefer. The key requirements are:
+
+1. The folders must be accessible by the immich user
+2. The `immich-server` service needs `ReadWritePaths=` entries for those locations in its systemd configuration if they are outside of `/var/lib/immich`
+
+## Common Scenarios
+
+You may want to store your media on external storage for various reasons:
+
+- Using a separate drive with more storage capacity
+- Keeping existing photo libraries in their current locations
+- Using network-attached storage (NAS)
+- Mounted from containerization or virtualization systems
+
+## Granting Access to External Directories
+
+The `immich-server` systemd service has `ProtectSystem=strict` enabled by default. This security feature makes the entire filesystem read-only by default, except for specific directories. The service will only have write access to explicitly allowed paths.
+
+When Immich tries to access directories outside `/var/lib/immich`, it will fail with an error like:
+
+```text
+EROFS: read-only file system, open '/mnt/data/library/.immich'
+```
+
+This happens because systemd's sandboxing blocks write access to external directories, even if they're accessible via symlinks from within the allowed locations.
+
+### Option 1: Using ReadWritePaths
+
+You need to explicitly grant write access to external directories using the `ReadWritePaths=` directive.
+
+1. Use `systemctl edit` to create an override configuration:
+
+   ```bash
+   sudo systemctl edit immich-server.service
+   ```
+
+2. Add the following configuration, replacing the paths with your actual directories:
+
+   ```ini
+   [Service]
+   # Allow write access to external directories
+   ReadWritePaths=/mnt/data
+   ReadWritePaths=/mnt/photos
+   ```
+
+3. After saving the override file, reload systemd and restart the service:
+
+   ```bash
+   sudo systemctl daemon-reload
+   sudo systemctl restart immich-server.service
+   ```
+
+### Option 2: Using Bind Mounts
+
+Instead of granting access to external paths, you can use systemd bind mounts to make external directories appear inside your data directory. This approach works seamlessly with `ProtectSystem=strict` without requiring `ReadWritePaths=` directives, as systemd handles the mounting before applying the protection.
+
+1. Use `systemctl edit` to create an override configuration:
+
+   ```bash
+   sudo systemctl edit immich-server.service
+   ```
+
+2. Add bind mount directives:
+
+   ```ini
+   [Service]
+   # Bind mount external directories into data folder
+   BindPaths=/mnt/data/library:/var/lib/immich/data/library
+   BindPaths=/mnt/photos/vacation:/var/lib/immich/data/vacation
+   ```
+
+3. Reload systemd and restart the service:
+
+   ```bash
+   sudo systemctl daemon-reload
+   sudo systemctl restart immich-server.service
+   ```
+
+## Using Symlinks
+
+If you prefer to use symlinks to point to external storage:
+
+1. Create the symlink from within the immich data directory:
+
+   ```bash
+   sudo ln -s /mnt/data/photos /var/lib/immich/data/external-photos
+   ```
+
+2. Follow **Solution 1** above to grant the service access to the symlink target (`/mnt/data/photos`)
+
+## Troubleshooting
+
+### Permission Denied Errors
+
+If you see permission errors, ensure:
+
+1. The immich user has read/write permissions on the external directories:
+
+   ```bash
+   sudo chown -R immich:immich /mnt/data/photos
+   ```
+
+2. The systemd override is correctly configured with `ReadWritePaths=` or `BindPaths=`
+
+### Verifying Configuration
+
+After configuring external access, verify the service starts correctly:
+
+```bash
+# Check service status
+systemctl status immich-server.service
+
+# Check for errors in logs
+journalctl -u immich-server.service -n 50
+```
+
+### Testing Access
+
+You can test if the external directory is accessible by the service:
+
+1. Try to create a test file in the external directory as the immich user:
+
+   ```bash
+   sudo -u immich touch /mnt/data/photos/test.txt
+   ```
+
+2. If this fails, check directory permissions and ownership
+
+## Adding External Libraries in Immich
+
+Once the directories are accessible to the service, you can add them as external libraries in the Immich web interface. For detailed information on using external libraries, refer to the [Official Immich Documentation](https://docs.immich.app/features/libraries).

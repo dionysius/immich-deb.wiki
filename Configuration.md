@@ -1,57 +1,189 @@
-general configuration options
+# Configuration Guide
+
+This guide covers basic configuration and setup after installing immich using the Debian packages.
+
+## Initial Setup
+
+After installation, you need to configure the services before immich can run properly.
+
+### 1. Database Setup
+
+Create a PostgreSQL user and database for immich:
+
+```bash
+ # Generate a secure password
+ password=$(openssl rand -base64 32)
+ echo "Generated password is: ${password}"
+ 
+ # Create the database user and database
+ echo "create role immich with login superuser password '$password';" | sudo -u postgres psql
+ echo "create database immich;" | sudo -u postgres psql
+ echo "grant all privileges on database immich to immich;" | sudo -u postgres psql
+```
+
+⚠️ **Note**: This creates a superuser to allow immich to initialize the detected vectoring extension and manage backups. For enhanced security, you may want to reduce privileges but you need to manage backups and [managing the extensions](https://docs.immich.app/administration/postgres-standalone/#without-superuser-permission) yourself.
+
+### 2. Configure Database Credentials
+
+Edit the immich-server configuration file:
+
+```bash
+sudo nano /etc/immich/immich-server.env
+```
+
+Update the database settings with your credentials:
+
+```env
+# Database connection
+DB_USERNAME=immich
+DB_PASSWORD=your-generated-password-here
+DB_DATABASE_NAME=immich
+```
+
+### 3. Start the Services
+
+Restart the immich-server service to apply the configuration:
+
+```bash
+sudo systemctl restart immich-server.service
+```
+
+Check the status of all immich services:
+
+```bash
+systemctl status immich-server.service
+systemctl status immich-machine-learning.service
+```
+
+If there are issues, check the logs:
+
+```bash
+journalctl -u immich-server.service
+journalctl -u immich-machine-learning.service
+```
+
+## Basic Configuration
+
+### Configuration Files
+
+All configuration files are located in `/etc/immich/`:
+
+- **`/etc/immich/server.env`** - Main server configuration (database, host, port)
+- **`/etc/immich/machine-learning.env`** - Machine learning service settings
+
+Each file contains detailed comments and links to help you understand the available options.
+
+### Data Directory
+
+By default, immich stores your media files in:
+
+```text
+/var/lib/immich/data
+```
+
+This is where your photos, videos, and other uploaded content will be stored.
+
+### Web Interface Access
+
+By default, the web interface is accessible at:
+
+```text
+http://localhost:2283
+```
+
+### Network Configuration
+
+#### Allow Access from Local Network
+
+To access immich from other devices on your network, update the host setting in `/etc/immich/immich-server.env`:
+
+```env
+IMMICH_HOST=0.0.0.0
+```
+
+⚠️ **Warning**: This allows immich to be accessed from your entire network. Make sure your network is secure.
+
+Restart the service after making changes:
+
+```bash
+sudo systemctl restart immich-server.service
+```
+
+You can now access immich at `http://<your-server-ip>:2283` from any device on your network.
+
+### Service Management
+
+#### Start/Stop/Restart Services
+
+```bash
+# Start services
+sudo systemctl start immich-server.service
+sudo systemctl start immich-machine-learning.service
+
+# Stop services
+sudo systemctl stop immich-server.service
+sudo systemctl stop immich-machine-learning.service
+
+# Restart services
+sudo systemctl restart immich-server.service
+sudo systemctl restart immich-machine-learning.service
+```
+
+#### Enable/Disable Auto-Start
+
+```bash
+# Enable auto-start on boot
+sudo systemctl enable immich-server.service
+sudo systemctl enable immich-machine-learning.service
+
+# Disable auto-start
+sudo systemctl disable immich-server.service
+sudo systemctl disable immich-machine-learning.service
+```
+
+#### View Service Status and Logs
+
+```bash
+# Check service status
+systemctl status immich-server.service
+
+# View recent logs
+journalctl -u immich-server.service -n 50
+
+# Follow logs in real-time
+journalctl -u immich-server.service -f
+```
 
 ## Advanced Configuration
 
-### Additional media files outside `/var/lib/immich`
+### Modifying Systemd Units
 
-You may encounter issues if your media storage uses symlinks to directories outside the main data directory. This is due the default systemd service has some basic security harding enabled.
-
-#### The problem
-
-The `immich-service` systemd service has `ProtectSystem=strict` by default enabled, the service will only have write access to explicitly allowed paths. This security feature makes the entire filesystem read-only by default, except for specific directories.
-
-When Immich tries to access symlinked directories during startup (e.g., `/var/lib/immich/data/library -> /mnt/data/library`), it will fail with an error like:
-
-```
-EROFS: read-only file system, open '/var/lib/immich/data/library/.immich'
-```
-
-This happens because systemd's sandboxing blocks write access to the symlink target (`/mnt/data/library`) even though the symlink itself is in an allowed location.
-
-#### The solution
-
-You need to explicitly grant write access to the symlink target directories using the `ReadWritePaths=` directive.
-
-Use `systemctl edit` to create an override configuration:
+Any changes to systemd units should be made with `systemctl edit`:
 
 ```bash
 sudo systemctl edit immich-server.service
 ```
 
-This will open an editor. Add the following configuration, replacing the paths with your actual symlink targets:
+This creates an override file in `/etc/systemd/system/immich-server.service.d/override.conf` that won't be overwritten during package updates.
 
-```ini
-[Service]
-# Allow write access to symlinked directories
-ReadWritePaths=/mnt/data
-```
-
-After saving the override file, reload systemd and restart the service:
+After making changes, reload systemd and restart the service:
 
 ```bash
 sudo systemctl daemon-reload
 sudo systemctl restart immich-server.service
 ```
 
-#### Alternative: Bind Mounts
+## Security Best Practices
 
-Instead of symlinks, you can use systemd bind mounts to make external directories appear inside your data directory:
+- **Never expose immich directly to the internet** - Always use a reverse proxy with TLS
+- **Use strong passwords** - Generate secure passwords for database credentials
+- **Keep backups** - Regularly backup your database and media files
+- **Update regularly** - Keep immich and its dependencies up to date
+- **Review configuration files** - Understand each setting before changing it
 
-```ini
-[Service]
-# Bind mount external directory into data folder
-BindPaths=/mnt/data/library:/var/lib/immich/data/library
-BindPaths=/mnt/data/profile:/var/lib/immich/data/profile
-```
+## Next Steps
 
-This approach works seamlessly with `ProtectSystem=strict` without requiring `ReadWritePaths=` directives, as systemd handles the mounting before applying the protection.
+- See [External Libraries](External_libraries.md) for configuring access to media stored outside the default data directory
+- See [Hardware Acceleration](Hardware-Acceleration.md) for GPU acceleration setup
+- Visit the [Official Immich Documentation](https://docs.immich.app/) for user guides and features
+- Join the community on [GitHub Discussions](https://github.com/dionysius/immich-deb/discussions) for help and tips

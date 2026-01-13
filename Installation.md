@@ -1,6 +1,89 @@
-install guide
+# Installation Guide
 
-- quick
-- advanced
+This guide covers the installation of immich using the Debian packages from [apt.crunchy.run](https://apt.crunchy.run/immich/). Please read the important warnings posted there.
 
-next: configuration
+## Prerequisites
+
+Before installing immich, ensure you have:
+
+- A Debian-based system (Debian stable or Ubuntu LTS)
+- Root or sudo access
+- NodeJS from [nodesource](https://downloads.nodesource.com/#debian) (required for immich-server and immich-cli)
+
+## Quick Installation (All-in-One)
+
+The easiest way to install immich is using the all-in-one package which installs all components and dependencies:
+
+```bash
+# Install curl if not already available
+sudo apt-get install curl
+
+# Install NodeJS 22.x from nodesource
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo bash -
+
+# Install the APT repository and immich
+curl -fsSL https://apt.crunchy.run/immich/install.sh | sudo bash -
+sudo apt-get install immich
+```
+
+This will install:
+
+- `immich-server` - The main immich server
+- `immich-machine-learning` - Machine learning service for facial recognition and smart search
+- `immich-db-reqs` - PostgreSQL with vectorchord extension
+- `redis-server` - Redis for caching
+
+## Manual Repository Setup
+
+If you prefer to manually set up the repository please follow the instructions on the APT repository.
+
+## Advanced Installation Options
+
+For a more fine-grained installation, you can install components separately.
+
+Install only what you need:
+
+```bash
+# Core server components
+sudo apt install immich-server redis-server
+
+# Database requirements (PostgreSQL with vectorchord)
+sudo apt install immich-db-reqs
+
+# Machine learning service
+sudo apt install immich-machine-learning
+
+# Command-line interface
+sudo apt install immich-cli
+```
+
+### All-in-One without Database Auto-Configuration
+
+If you want to manually manage PostgreSQL but still use the all-in-one immich package, install the all-in-one package without recommended packages:
+
+```bash
+sudo apt install --no-install-recommends immich
+```
+
+This skips the installation of Redis as well as the automatic PostgreSQL dependencies and configuration that `immich-db-reqs` provides.
+
+## Post-Installation
+
+After installation:
+
+1. Configuration files are located in `/etc/immich/`
+2. The data folder is at `/var/lib/immich/data`
+3. The web interface is accessible at `http://localhost:2283`
+
+**Next step:** See the [Configuration](Configuration.md) page for initial setup and customization.
+
+## Alternative Installation Methods
+
+### Download Pre-built Packages
+
+You can download pre-built packages from the [releases section](https://github.com/dionysius/immich-deb/releases) and install manually:
+
+```bash
+sudo dpkg -i immich_*.deb
+sudo apt-get install -f  # Install any missing dependencies
+```
