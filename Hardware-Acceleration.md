@@ -41,9 +41,9 @@ Machine learning acceleration affects the `immich-machine-learning` service and 
 
 You can verify the driver is working using tools like:
 
+- `clinfo` (available as a package)
 - `hashcat` (available as a package or from [hashcat.net](https://hashcat.net/hashcat/))
 - GPU monitoring tools mentioned above
-- Check the `immich-machine-learning` service logs for messages indicating successful hardware acceleration initialization
 
 ---
 
