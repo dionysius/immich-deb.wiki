@@ -118,18 +118,6 @@ sudo systemctl restart immich-server.service
 sudo systemctl restart immich-machine-learning.service
 ```
 
-#### Enable/Disable Auto-Start
-
-```bash
-# Enable auto-start on boot
-sudo systemctl enable immich-server.service
-sudo systemctl enable immich-machine-learning.service
-
-# Disable auto-start
-sudo systemctl disable immich-server.service
-sudo systemctl disable immich-machine-learning.service
-```
-
 #### View Service Status and Logs
 
 ```bash
