@@ -9,11 +9,11 @@ There are two types of hardware acceleration immich can use:
 Only affects service `immich-server`. In general it is required:
 - install video transcoding packages/drivers for your your hardware
 - verify the driver is working
-- restart the service
+- configure in immich web-UI your method: Admin settings -> Settings -> Hardware Acceleration
 
 The Debian wiki page to [HardwareVideoAcceleration](https://wiki.debian.org/HardwareVideoAcceleration) is excellent - especially section "Checking hardware support" to verify your installation. Using `vainfo` you can check whether your hardware is detected and what encoding and decoding features it has.
 
-There are no specific settings for this in `immich-server`. If the driver is installed, `vainfo` is happy and `immich-server` has been restarted since, then hardware accelerated video trancoding should work.
+If the driver is installed, `vainfo` is happy and `immich-server` has been restarted since, then hardware accelerated video trancoding should work.
 
 ## Machine learning
 
@@ -39,6 +39,8 @@ Basically as written in the debian wiki.
 - Add `LIBVA_DRIVER_NAME=i965` to `/etc/environment` (by default they try the newer driver for newer CPU's)
 - Restart terminal
 - `vainfo` should now show directly transcoding capabilities
+
+Configure in web-UI admin settings "Hardware Acceleration -> Acceleration API" to `VAAPI`.
 
 ### machine learning
 
