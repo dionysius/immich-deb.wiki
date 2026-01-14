@@ -61,6 +61,8 @@ For Intel integrated graphics (7th generation and newer) or dedicated Intel GPUs
 | Intel Graphics Compiler | Download from [intel/intel-graphics-compiler releases](https://github.com/intel/intel-graphics-compiler/releases) |
 | Intel Compute Runtime | Download from [intel/compute-runtime releases](https://github.com/intel/compute-runtime/releases) |
 
+Check [Additional Configurations](https://docs.openvino.ai/2025/get-started/install-openvino/configurations.html) whether your device needs additional software.
+
 Set `DEVICE=openvino` after installation and restart `immich-machine-learning`
 
 <details>
@@ -99,6 +101,77 @@ Set `DEVICE=rocm` after installation and restart `immich-machine-learning`
 Set `DEVICE=cuda` after installation and restart `immich-machine-learning`
 
 ## Troubleshooting
+
+### Loading machine-learning environment
+
+For python debugging as the `immich-machine-learning` service would use, first change to the immich user:
+
+```bash
+su - immich -s /bin/bash
+```
+
+And then load the environment similar on how the service would:
+
+```bash
+export PATH=/usr/lib/immich/machine-learning/bin:$PATH
+cd /usr/lib/immich/machine-learning
+set -a; source /etc/immich/machine-learning.env; set +a;
+source /var/cache/immich/uv/venv/bin/activate
+```
+
+You should now see `(immich-ml) immich@immich:/usr/lib/immich/machine-learning$` as your prompt. You can now run `uv` and inspect the python environment, e.g. `uv pip check`.
+
+### Check GPU device permissions
+
+User `immich` is automatically added to the `render` group. Check that the GPU render device can be accessed by the `render` group.
+
+```bash
+ls -lh /dev/dri/
+```
+
+should list:
+
+```bash
+crw-rw---- 1 root render 226, 128 Nov  8 00:21 renderD128
+```
+
+### Verify driver functionality
+
+#### OpenVINO
+
+After loading the machine-learning environment (as described above), create a Python test script:
+
+```bash
+cat > /tmp/debug.py << 'EOF'
+from openvino import Core
+ie = Core()
+devices = ie.available_devices
+for device in devices:
+  device_name = ie.get_property(device, "FULL_DEVICE_NAME")
+  print(f"{device}: {device_name}")
+EOF
+```
+
+Run the script using `uv`:
+
+```bash
+uv run /tmp/debug.py
+```
+
+The output should list your GPU (optionally with CPU) for example:
+
+```text
+CPU: Intel(R) Core(TM) i5-6500 CPU @ 3.20GHz
+GPU: Intel(R) HD Graphics 530 (iGPU)
+```
+
+If you encounter a `no module named 'openvino'` error, temporarily install the OpenVINO python library:
+
+```bash
+uv pip install openvino
+```
+
+Then run the debug script again. If only the CPU appears in the output, either the driver isn't configured correctly or your device isn't supported.
 
 ### Python version incompatibility
 
