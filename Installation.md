@@ -72,7 +72,6 @@ After installation:
 
 1. Configuration files are located in `/etc/immich/`
 2. The data folder is at `/var/lib/immich/data`
-3. The web interface is accessible at `http://localhost:2283`
 
 **Next step:** See the [Configuration](Configuration) page for initial setup and customization.
 
