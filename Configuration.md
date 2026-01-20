@@ -20,7 +20,7 @@ Create a PostgreSQL user and database for immich:
  echo "grant all privileges on database immich to immich;" | sudo -u postgres psql
 ```
 
-⚠️ **Note**: This creates a superuser to allow immich to initialize the detected vectoring extension and manage backups. For enhanced security, you may want to reduce privileges but you need to manage backups and [managing the extensions](https://docs.immich.app/administration/postgres-standalone/#without-superuser-permission) yourself.
+⚠️ **Warning**: This creates a superuser to allow immich to initialize the detected vectoring extension and manage backups. For enhanced security, you may want to reduce privileges but you need to manage backups and [managing the extensions](https://docs.immich.app/administration/postgres-standalone/#without-superuser-permission) yourself.
 
 ### 2. Configure Database Credentials
 
@@ -67,8 +67,8 @@ journalctl -u immich-machine-learning.service
 
 All configuration files are located in `/etc/immich/`:
 
-- **`/etc/immich/server.env`** - Main server configuration (including credentials to postgresql and redis)
-- **`/etc/immich/machine-learning.env`** - Machine learning service settings
+- `/etc/immich/server.env` - Main server configuration (including credentials to postgresql and redis)
+- `/etc/immich/machine-learning.env` - Machine learning service settings
 
 Each file contains detailed comments and links to help you understand the available options.
 

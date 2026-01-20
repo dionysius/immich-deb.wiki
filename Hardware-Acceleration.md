@@ -1,8 +1,8 @@
 <!-- markdownlint-disable MD041 MD024 MD033 -->
 Immich supports hardware acceleration for two distinct workloads, each improving performance while reducing CPU load:
 
-- **[Video Transcoding](https://docs.immich.app/features/hardware-transcoding)** - Accelerates video encoding/decoding for playback and thumbnail generation
-- **[Machine Learning](https://docs.immich.app/features/ml-hardware-acceleration/)** - Accelerates smart search, facial recognition, and object detection
+- [Video Transcoding](https://docs.immich.app/features/hardware-transcoding) - Accelerates video encoding/decoding for playback and thumbnail generation
+- [Machine Learning](https://docs.immich.app/features/ml-hardware-acceleration/) - Accelerates smart search, facial recognition, and object detection
 
 Overall you can monitor GPU utilization using:
 
@@ -96,7 +96,7 @@ Set `DEVICE=rocm` after installation and restart `immich-machine-learning`
 | CUDA toolkit | According to [download page](https://developer.nvidia.com/cuda-downloads?target_os=Linux) |
 | cuDNN libraries | According to [download page](https://developer.nvidia.com/cudnn-downloads?target_os=Linux) |
 
-**Note:** Pascal GPU support was dropped in cuDNN 9.11+. Use cuDNN 9.10 or earlier for Pascal-generation GPUs.
+📝 **Note:** Pascal GPU support was dropped in cuDNN 9.11+. Use cuDNN 9.10 or earlier for Pascal-generation GPUs.
 
 Set `DEVICE=cuda` after installation and restart `immich-machine-learning`
 
@@ -208,7 +208,7 @@ Patch the problematic library:
 sudo -u immich -- patchelf --clear-execstack /var/cache/immich/uv/venv/lib/python3.11/site-packages/onnxruntime/capi/onnxruntime_pybind11_state.cpython-311-x86_64-linux-gnu.so
 ```
 
-**Note:** The exact path may vary depending on your Python version. Adjust the path accordingly.
+📝 **Note:** The exact path may vary depending on your Python version. Adjust the path accordingly.
 
 Then restart the service.
 
