@@ -10,15 +10,13 @@ Overall you can monitor GPU utilization using:
 - `intel_gpu_top` for Intel GPUs
 - `radeontop` for AMD GPUs
 
-## Overview
-
-### Video Transcoding Acceleration
+## Video Transcoding Acceleration
 
 Video transcoding acceleration affects the `immich-server` service and uses your GPU to encode and decode videos more efficiently than software-based transcoding.
 
 The Debian wiki page on [HardwareVideoAcceleration](https://wiki.debian.org/HardwareVideoAcceleration) provides excellent guidance.
 
-#### Setup requirements
+### Setup requirements
 
 1. Install the appropriate video transcoding packages and drivers for your hardware
 2. Verify the driver is working correctly
@@ -26,22 +24,22 @@ The Debian wiki page on [HardwareVideoAcceleration](https://wiki.debian.org/Hard
     - VA-API for Intel and AMD
     - NVENC for NVIDIA
 
-#### Verification
+### Verification
 
 Use `vainfo` (for VA-API compatible devices) to verify your hardware is detected and check which encoding/decoding capabilities are available.
 
-### Machine Learning Acceleration
+## Machine Learning Acceleration
 
 Machine learning acceleration affects the `immich-machine-learning` service and uses your GPU to speed up AI tasks like facial recognition and smart search.
 
-#### Setup requirements
+### Setup requirements
 
 1. Install the appropriate packages and drivers for your hardware
 2. Verify the driver is working correctly
 3. Configure the acceleration device in `/etc/immich/immich-machine-learning.env` by setting `DEVICE=` to your backend type
 4. Restart the service: `sudo systemctl restart immich-machine-learning.service`
 
-#### Verification
+### Verification
 
 You can verify the driver is working using tools like:
 
@@ -51,7 +49,7 @@ You can verify the driver is working using tools like:
   - Optional: Run a very quick benchmark test: `hashcat -D 2 -b --runtime=1`
 - GPU monitoring tools mentioned above
 
-#### Intel OpenVINO
+### Intel OpenVINO
 
 For Intel integrated graphics (7th generation and newer) or dedicated Intel GPUs:
 
@@ -67,7 +65,7 @@ Set `DEVICE=openvino` after installation and restart `immich-machine-learning`
 
 You may want to check the [upstream docker image](https://github.com/immich-app/base-images/blob/main/server/Dockerfile) what packages they install (look for `github.com/intel`).
 
-#### AMD ROCm
+### AMD ROCm
 
 Unsure which packages are really required. There is:
 
@@ -76,7 +74,7 @@ Unsure which packages are really required. There is:
 
 Set `DEVICE=rocm` after installation and restart `immich-machine-learning`
 
-#### NVIDIA CUDA
+### NVIDIA CUDA
 
 | Component | Installation |
 | --- | --- |
