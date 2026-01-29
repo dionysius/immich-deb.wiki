@@ -65,20 +65,7 @@ Check [Additional Configurations](https://docs.openvino.ai/2025/get-started/inst
 
 Set `DEVICE=openvino` after installation and restart `immich-machine-learning`
 
-<details>
-<summary>From docker image as of immich v2.4.1</summary>
-
-```bash
-wget -nv https://github.com/intel/intel-graphics-compiler/releases/download/igc-1.0.17537.24/intel-igc-core_1.0.17537.24_amd64.deb
-wget -nv https://github.com/intel/intel-graphics-compiler/releases/download/igc-1.0.17537.24/intel-igc-opencl_1.0.17537.24_amd64.deb
-wget -nv https://github.com/intel/intel-graphics-compiler/releases/download/v2.24.8/intel-igc-core-2_2.24.8+20344_amd64.deb
-wget -nv https://github.com/intel/intel-graphics-compiler/releases/download/v2.24.8/intel-igc-opencl-2_2.24.8+20344_amd64.deb
-wget -nv https://github.com/intel/compute-runtime/releases/download/25.48.36300.8/intel-opencl-icd_25.48.36300.8-0_amd64.deb
-wget -nv https://github.com/intel/compute-runtime/releases/download/24.35.30872.36/intel-opencl-icd-legacy1_24.35.30872.36_amd64.deb
-wget -nv https://github.com/intel/compute-runtime/releases/download/25.48.36300.8/libigdgmm12_22.8.2_amd64.deb
-```
-
-</details>
+You may want to check the [upstream docker image](https://github.com/immich-app/base-images/blob/main/server/Dockerfile) what packages they install (look for `github.com/intel`).
 
 #### AMD ROCm
 
