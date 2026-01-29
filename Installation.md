@@ -18,7 +18,7 @@ The easiest way to install immich is using the all-in-one package which installs
 sudo apt-get install curl
 
 # Install NodeJS 22.x from nodesource
-curl -fsSL https://deb.nodesource.com/setup_22.x | sudo bash -
+curl -fsSL https://deb.nodesource.com/setup_24.x | sudo bash -
 
 # Install the APT repository and immich
 curl -fsSL https://apt.crunchy.run/immich/install.sh | sudo bash -
