@@ -24,10 +24,10 @@ Create a PostgreSQL user and database for immich:
 
 ### 2. Configure Database Credentials
 
-Edit the immich-server configuration file:
+Edit the immich server configuration file:
 
 ```bash
-sudo nano /etc/immich/immich-server.env
+sudo nano /etc/immich/server.env
 ```
 
 Update the database settings with your credentials:
@@ -84,7 +84,7 @@ For production use it's strongly recommended to use a reverse proxy with TLS/HTT
 
 #### Allow Access from Local Network
 
-To access immich from other devices on your network, update the host setting in `/etc/immich/immich-server.env`:
+To access immich from other devices on your network, update the host setting in `/etc/immich/server.env`:
 
 ```env
 IMMICH_HOST=0.0.0.0
