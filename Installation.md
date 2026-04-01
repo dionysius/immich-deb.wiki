@@ -85,3 +85,11 @@ You can download pre-built packages from the [releases section](https://github.c
 sudo dpkg -i immich_*.deb
 sudo apt-get install -f  # Install any missing dependencies
 ```
+
+## Troubleshooting
+
+### vectorchord cannot be automatically configured
+
+> immich-db-reqs: cannot automatically enable vchord for postgresql-$pgver: shared_preload_libraries is already configured elsewhere. Manual intervention required to add 'vchord' to shared_preload_libraries.
+
+This message means `immich-db-reqs` found an existing `shared_preload_libraries` setting in your PostgreSQL configuration and skipped modifying it to avoid breaking your setup. You need to manually add `vchord` to `shared_preload_libraries` in your PostgreSQL configuration, and remove it again when uninstalling.
