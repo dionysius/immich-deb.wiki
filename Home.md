@@ -24,7 +24,3 @@ As this package provides an alternative installation method, there may be differ
 
 - [Official Help Page](https://docs.immich.app/overview/help) - For issues with immich
 - [Issues](https://github.com/dionysius/immich-deb/issues) and [Discussions](https://github.com/dionysius/immich-deb/discussions) - For issues with or related to these packages
-
-## Contributing
-
-Everybody is welcome to contribute and improve the wiki. If you have tips, configurations, or solutions that could help others, please feel free to contribute!
