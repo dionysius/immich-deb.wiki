@@ -8,6 +8,7 @@ Before installing immich, ensure you have:
 - A Debian-based system (Debian stable or Ubuntu LTS)
 - Root or sudo access
 - NodeJS from [nodesource](https://downloads.nodesource.com/#debian) (required for immich-server and immich-cli)
+- Optionally the [Postgresql Apt repository](#postgresql-apt-repository) (sometimes required depending on your distro)
 
 ## Quick Installation (All-in-One)
 
@@ -65,6 +66,14 @@ sudo apt install --no-install-recommends immich
 ```
 
 This skips the installation of Redis as well as the automatic PostgreSQL dependencies and configuration that `immich-db-reqs` provides.
+
+### PostgreSQL Apt repository
+
+The [PostgreSQL Apt repository](https://wiki.postgresql.org/wiki/Apt) is usually optional. It's useful if you want a newer PostgreSQL version than your system provides, and becomes necessary if your system doesn't meet the minimum version requirements for extensions (apt will complain about unmet dependencies in this case).
+
+The **VectorChord** postgresql extension is already provided by this project's apt repository.
+
+immich requires [specific version ranges](https://docs.immich.app/administration/postgres-standalone/#prerequisites) for PostgreSQL and its extensions.
 
 ## Post-Installation
 
