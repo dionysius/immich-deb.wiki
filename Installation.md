@@ -97,8 +97,21 @@ sudo apt-get install -f  # Install any missing dependencies
 
 ## Troubleshooting
 
-### vectorchord cannot be automatically configured
+### VectorChord cannot be automatically configured
 
 > immich-db-reqs: cannot automatically enable vchord for postgresql-$pgver: shared_preload_libraries is already configured elsewhere. Manual intervention required to add 'vchord' to shared_preload_libraries.
 
 This message means `immich-db-reqs` found an existing `shared_preload_libraries` setting in your PostgreSQL configuration and skipped modifying it to avoid breaking your setup. You need to manually add `vchord` to `shared_preload_libraries` in your PostgreSQL configuration, and remove it again when uninstalling.
+
+### Unmet dependencies on installation
+
+If you encounter the following error, it means your system doesn't provide recent enough versions of the required PostgreSQL extensions. Follow [PostgreSQL Apt repository](#postgresql-apt-repository) to resolve this.
+
+```bash
+The following packages have unmet dependencies:
+ immich-db-reqs : Depends: postgresql-pgvector (>= 0.7) but it is not installable or
+                           postgresql-18-pgvector (>= 0.7) but it is not installable or
+                           postgresql-17-pgvector (>= 0.7) but it is not installable or
+                           postgresql-16-pgvector (>= 0.7) but it is not going to be installed
+E: Unable to correct problems, you have held broken packages.
+```
