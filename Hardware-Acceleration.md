@@ -36,7 +36,7 @@ Machine learning acceleration affects the `immich-machine-learning` service and 
 
 1. Install the appropriate packages and drivers for your hardware
 2. Verify the driver is working correctly
-3. Configure the acceleration device in `/etc/immich/immich-machine-learning.env` by setting `DEVICE=` to your backend type
+3. Configure the acceleration device in `/etc/default/immich-machine-learning` by setting `DEVICE=` to your backend type
 4. Restart the service: `sudo systemctl restart immich-machine-learning.service`
 
 ### Verification
@@ -165,7 +165,7 @@ If you see an error like:
 > error: Distribution `onnxruntime-openvino==1.18.0 @ registry+https://pypi.org/simple` can't be installed because it doesn't have a source distribution or wheel for the current platform
 > hint: You're using CPython 3.12 (`cp312`), but `onnxruntime-openvino` (v1.18.0) only has wheels with the following Python ABI tags: `cp310`, `cp311`
 
-This means the OpenVINO runtime doesn't support Python 3.12 (yet?). Set Python to version 3.11 in `/etc/immich/immich-machine-learning.env`:
+This means the OpenVINO runtime doesn't support Python 3.12 (yet?). Set Python to version 3.11 in `/etc/default/immich-machine-learning`:
 
 ```bash
 UV_PYTHON=3.11
