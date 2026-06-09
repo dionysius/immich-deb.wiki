@@ -14,7 +14,8 @@ Overall you can monitor GPU utilization using:
 
 Video transcoding acceleration affects the `immich-server` service and uses your GPU to encode and decode videos more efficiently than software-based transcoding.
 
-The Debian wiki page on [HardwareVideoAcceleration](https://wiki.debian.org/HardwareVideoAcceleration) provides excellent guidance.
+The Debian wiki page on [HardwareVideoAcceleration](https://wiki.debian.org/HardwareVideoAcceleration) provides excellent guidance. You can also borrow steps from the Jellyfin documentation page on [Hardware Acceleration
+](https://jellyfin.org/docs/general/post-install/transcoding/hardware-acceleration/) to check if `ffmpeg` itself can see the device (ignore jellyfin specifics).
 
 ### Setup requirements
 
