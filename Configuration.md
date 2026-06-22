@@ -156,3 +156,19 @@ sudo systemctl restart immich-server.service
 - See [Hardware Acceleration](Hardware-Acceleration) for GPU acceleration setup
 - Visit the [Official Immich Documentation](https://docs.immich.app/) for user guides and features
 - Join the community on [GitHub Discussions](https://github.com/dionysius/immich-deb/discussions) for help and tips
+
+## Troubleshooting
+
+### immich services fail to start in unprivileged Incus/LXC containers on Ubuntu 24.04 (noble)
+
+Only on Ubuntu 24.04 (noble) running inside an unprivileged Incus/LXC system container, `immich-server.service` and `immich-machine-learning.service` fail to start. Systemd reports a namespace setup failure (`status=226/NAMESPACE`), so the application never runs.
+
+The hardened systemd units set `PrivateIPC=true`, which makes systemd put the service in its own IPC namespace. Under an unprivileged noble container, that namespace can't be created, so unit startup fails. This is an environment limitation, not a packaging bug.
+
+The solution is either to upgrade to a newer LTS or use `systemctl edit <name>.service` to make an override:
+```
+[Service]
+PrivateIPC=false
+```
+
+Followed by a `systemctl daemon-reload`.
