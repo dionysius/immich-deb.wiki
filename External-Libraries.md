@@ -118,7 +118,7 @@ Beyond path permissions, the service also restricts which **filesystem types** i
    #RestrictFileSystems=nfs cifs ...
    ```
 
-   `RestrictFileSystems=` is additive, so the line above extends the existing allow-list. List the filesystems known to your system with `systemd-analyze filesystems`.
+   `RestrictFileSystems=` is additive, so the line above extends the existing allow-list. You can list the filesystems known to your system with `systemd-analyze filesystems`.
 
 3. Reload systemd and restart the service:
 
