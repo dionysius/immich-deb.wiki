@@ -98,6 +98,36 @@ If you prefer to use symlinks to point to external storage:
 
 2. Follow **Option 1** above to grant the service access to the symlink target (`/mnt/data/photos`)
 
+## Network Shares (NFS / CIFS / SMB)
+
+Beyond path permissions, the service also restricts which **filesystem types** it may touch via `RestrictFileSystems=@basic-api @common-block`. Those sets only cover local block-device and API filesystems. Network mounts are not included, so scanning network share fails with `EPERM: operation not permitted, scandir` even when `ReadWritePaths`/`BindPaths` and Unix permissions are correct.
+
+1. Use `systemctl edit` to create an override configuration:
+
+   ```bash
+   sudo systemctl edit immich-server.service
+   ```
+
+2. Add file systems to the directive to additionally allow:
+
+   ```ini
+   [Service]
+   RestrictFileSystems=@network
+   # or explicit
+   #RestrictFileSystems=nfs cifs ...
+   ```
+
+   `RestrictFileSystems=` is additive, so the line above extends the existing allow-list. List the filesystems known to your system with `systemd-analyze filesystems`.
+
+3. Reload systemd and restart the service:
+
+   ```bash
+   sudo systemctl daemon-reload
+   sudo systemctl restart immich-server.service
+   ```
+
+📝 **Note:** This still has to be combined with a `ReadWritePaths=` or `BindPaths=` entry for the mount (see above).
+
 ## Troubleshooting
 
 ### Permission Denied Errors
