@@ -112,6 +112,7 @@ Beyond path permissions, the service also restricts which **filesystem types** i
 
    ```ini
    [Service]
+   # Allow access to mounted network shares
    RestrictFileSystems=@network
    # or explicit
    #RestrictFileSystems=nfs cifs ...
