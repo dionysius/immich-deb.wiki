@@ -14,8 +14,7 @@ Overall you can monitor GPU utilization using:
 
 Video transcoding acceleration affects the `immich-server` service and uses your GPU to encode and decode videos more efficiently than software-based transcoding.
 
-The Debian wiki page on [HardwareVideoAcceleration](https://wiki.debian.org/HardwareVideoAcceleration) provides excellent guidance. You can also borrow steps from the Jellyfin documentation page on [Hardware Acceleration
-](https://jellyfin.org/docs/general/post-install/transcoding/hardware-acceleration/) to check if `ffmpeg` itself can see the device (ignore jellyfin specifics).
+For driver setup, the Debian wiki page on [HardwareVideoAcceleration](https://wiki.debian.org/HardwareVideoAcceleration) and the Jellyfin [Hardware Acceleration](https://jellyfin.org/docs/general/post-install/transcoding/hardware-acceleration/) docs both provide good guidance (ignore the Jellyfin-specific parts).
 
 ### Setup requirements
 
@@ -27,17 +26,32 @@ The Debian wiki page on [HardwareVideoAcceleration](https://wiki.debian.org/Hard
 
 ### Verification
 
-Use `vainfo` (for VA-API compatible devices) to verify your hardware is detected and check which encoding/decoding capabilities are available.
+Confirm your hardware is detected and see which formats it can handle:
+
+- `vainfo` lists the VA-API profiles your device supports (Intel and AMD).
+- immich transcodes with jellyfin-ffmpeg by default, so querying that same binary shows exactly what immich can use. Use `/usr/lib/jellyfin-ffmpeg/ffmpeg`, or plain `ffmpeg` if you installed that instead:
+
+```bash
+# Hardware acceleration methods this build supports (vaapi, cuda, qsv, ...)
+/usr/lib/jellyfin-ffmpeg/ffmpeg -hide_banner -hwaccels
+
+# All encoders; hardware ones carry a backend suffix such as h264_vaapi or hevc_nvenc
+/usr/lib/jellyfin-ffmpeg/ffmpeg -hide_banner -encoders
+```
 
 ## Machine Learning Acceleration
 
 Machine learning acceleration affects the `immich-machine-learning` service and uses your GPU to speed up AI tasks like facial recognition and smart search.
 
+Each backend needs matching drivers and runtime libraries installed on the host. The systemd unit already grants access to the commonly needed accelerator device nodes.
+
+For the current list of supported hardware and required driver/runtime versions, refer to immich's [machine learning hardware acceleration documentation](https://docs.immich.app/features/ml-hardware-acceleration/) — those are defined by immich upstream.
+
 ### Setup requirements
 
 1. Install the appropriate packages and drivers for your hardware
 2. Verify the driver is working correctly
-3. Configure the acceleration device in `/etc/default/immich-machine-learning` by setting `DEVICE=` to your backend type
+3. Configure the acceleration device in `/etc/default/immich-machine-learning` by setting `DEVICE=` to your backend type (one of `cpu`, `openvino`, `cuda`, `rocm`, `armnn`, `rknn`)
 4. Restart the service: `sudo systemctl restart immich-machine-learning.service`
 
 ### Verification
@@ -52,7 +66,7 @@ You can verify the driver is working using tools like:
 
 ### Intel OpenVINO
 
-For Intel integrated graphics (7th generation and newer) or dedicated Intel GPUs:
+For Intel integrated graphics or dedicated Intel GPUs.
 
 | Component | Installation |
 | --- | --- |
@@ -60,43 +74,70 @@ For Intel integrated graphics (7th generation and newer) or dedicated Intel GPUs
 | Intel Graphics Compiler | Download from [intel/intel-graphics-compiler releases](https://github.com/intel/intel-graphics-compiler/releases) |
 | Intel Compute Runtime | Download from [intel/compute-runtime releases](https://github.com/intel/compute-runtime/releases) |
 
-Check [Additional Configurations](https://docs.openvino.ai/2025/get-started/install-openvino/configurations.html) whether your device needs additional software.
+Check [Additional Configurations](https://docs.openvino.ai/latest/get-started/install-openvino/configurations.html) whether your device needs additional software. The [upstream base image](https://github.com/immich-app/base-images/blob/main/server/Dockerfile) pins the exact IGC / compute-runtime / GMMLIB versions it downloads from `github.com/intel`, which is a useful reference for known-good versions.
 
-Set `DEVICE=openvino` after installation and restart `immich-machine-learning`
+The inference precision (`MACHINE_LEARNING_OPENVINO_PRECISION`, FP16/FP32) is documented in `/etc/immich/machine-learning.env`.
 
-You may want to check the [upstream docker image](https://github.com/immich-app/base-images/blob/main/server/Dockerfile) what packages they install (look for `github.com/intel`).
+Set `DEVICE=openvino` after installation and restart `immich-machine-learning`.
 
 ### AMD ROCm
 
-Unsure which packages are really required. There is:
+For ROCm-capable AMD GPUs. AMD acceleration uses MIGraphX, which compiles models at runtime.
 
-- An [apt repository](https://apt.rocm.debian.net/) maintained by the Debian ROCm Team
-- Official installation instructions for [Debian](https://rocm.docs.amd.com/projects/install-on-linux/en/latest/install/install-methods/package-manager/package-manager-debian.html#debian-native-installation) and [Ubuntu](https://rocm.docs.amd.com/projects/install-on-linux/en/latest/install/install-methods/package-manager/package-manager-ubuntu.html).
+Install ROCm from the [Debian ROCm Team apt repository](https://apt.rocm.debian.net/) or AMD's official installers for [Debian](https://rocm.docs.amd.com/projects/install-on-linux/en/latest/install/install-methods/package-manager/package-manager-debian.html#debian-native-installation) and [Ubuntu](https://rocm.docs.amd.com/projects/install-on-linux/en/latest/install/install-methods/package-manager/package-manager-ubuntu.html), following their instructions for any device-specific setup.
 
-Set `DEVICE=rocm` after installation and restart `immich-machine-learning`
+Set `DEVICE=rocm` after installation and restart `immich-machine-learning`.
+
+This backend is less tested here — contributions describing a working setup are welcome.
 
 ### NVIDIA CUDA
+
+For NVIDIA GPUs with the proprietary NVIDIA driver installed.
 
 | Component | Installation |
 | --- | --- |
 | CUDA toolkit | According to [download page](https://developer.nvidia.com/cuda-downloads?target_os=Linux) |
 | cuDNN libraries | According to [download page](https://developer.nvidia.com/cudnn-downloads?target_os=Linux) |
 
-📝 **Note:** Pascal GPU support was dropped in cuDNN 9.11+. Use cuDNN 9.10 or earlier for Pascal-generation GPUs.
+Set `DEVICE=cuda` after installation and restart `immich-machine-learning`.
 
-Set `DEVICE=cuda` after installation and restart `immich-machine-learning`
+This backend is less tested here — contributions describing a working setup are welcome.
+
+### ARM NN (Mali GPUs)
+
+For ARM boards with a Mali GPU.
+
+Install your board's Mali GPU driver and ARM NN runtime; these are typically closed-source and specific to your board's BSP.
+
+Tuning options (`MACHINE_LEARNING_ANN`, `MACHINE_LEARNING_ANN_FP16_TURBO`, `MACHINE_LEARNING_ANN_TUNING_LEVEL`) are documented in `/etc/immich/machine-learning.env`.
+
+Set `DEVICE=armnn` after installation and restart `immich-machine-learning`.
+
+This backend is less tested here — contributions describing a working setup are welcome.
+
+### RKNN (Rockchip NPUs)
+
+For Rockchip SoCs with a supported NPU.
+
+Install the RKNPU kernel driver and runtime for your board (from the Rockchip BSP).
+
+By default one NPU thread is used. Setting `MACHINE_LEARNING_RKNN_THREADS` to 2–3 (in `/etc/immich/machine-learning.env`) can dramatically improve throughput, at the cost of multiplying each model's RAM use.
+
+Set `DEVICE=rknn` after installation and restart `immich-machine-learning`.
+
+This backend is less tested here — contributions describing a working setup are welcome.
 
 ## Troubleshooting
 
 ### Loading machine-learning environment
 
-For python debugging as the `immich-machine-learning` service would use, first change to the immich user:
+To debug the Python environment the way the `immich-machine-learning` service runs it, first switch to the immich user:
 
 ```bash
-su - immich -s /bin/bash
+sudo su - immich -s /bin/bash
 ```
 
-And then load the environment similar on how the service would:
+Then load the environment the same way the service does:
 
 ```bash
 export PATH=/usr/lib/immich/machine-learning/bin:$PATH
@@ -107,9 +148,11 @@ source /var/cache/immich/uv/venv/bin/activate
 
 You should now see `(immich-ml) immich@immich:/usr/lib/immich/machine-learning$` as your prompt. You can now run `uv` and inspect the python environment, e.g. `uv pip check`.
 
+This runs outside the systemd sandbox, so it won't reproduce failures caused by the unit's hardening — see [Debugging systemd sandbox restrictions](Configuration#debugging-systemd-sandbox-restrictions) for that.
+
 ### Check GPU device permissions
 
-User `immich` is automatically added to the `render` group. Check that the GPU render device can be accessed by the `render` group.
+User `immich` is automatically added to the `render` and `video` groups. Check that the GPU render device can be accessed by the `render` group.
 
 ```bash
 ls -lh /dev/dri/
@@ -159,45 +202,6 @@ uv pip install openvino
 
 Then run the debug script again. If only the CPU appears in the output, either the driver isn't configured correctly or your device isn't supported.
 
-### Python version incompatibility
-
-If you see an error like:
-
-> error: Distribution `onnxruntime-openvino==1.18.0 @ registry+https://pypi.org/simple` can't be installed because it doesn't have a source distribution or wheel for the current platform
-> hint: You're using CPython 3.12 (`cp312`), but `onnxruntime-openvino` (v1.18.0) only has wheels with the following Python ABI tags: `cp310`, `cp311`
-
-This means the OpenVINO runtime doesn't support Python 3.12 (yet?). Set Python to version 3.11 in `/etc/default/immich-machine-learning`:
-
-```bash
-UV_PYTHON=3.11
-```
-
-Then restart the service.
-
-### Executable stack error
-
-If you encounter:
-
-> ImportError: /var/cache/immich/uv/venv/lib/python3.11/site-packages/onnxruntime/capi/onnxruntime_pybind11_state.cpython-311-x86_64-linux-gnu.so: cannot enable executable stack as shared object requires: Invalid argument
-
-This seems to be a [known issue](https://github.com/community-scripts/ProxmoxVE/discussions/7252) with the onnxruntime library. [According to them](https://github.com/community-scripts/ProxmoxVE/blob/a7a3514f921f64a66b0c68312401e5cfa90ee157/install/immich-install.sh#L351) fix it by patching the library.
-
-Install patchelf:
-
-```bash
-sudo apt install patchelf
-```
-
-Patch the problematic library:
-
-```bash
-sudo -u immich -- patchelf --clear-execstack /var/cache/immich/uv/venv/lib/python3.11/site-packages/onnxruntime/capi/onnxruntime_pybind11_state.cpython-311-x86_64-linux-gnu.so
-```
-
-📝 **Note:** The exact path may vary depending on your Python version. Adjust the path accordingly.
-
-Then restart the service.
-
 ---
 
 ## Contributing
@@ -205,3 +209,26 @@ Then restart the service.
 Have you successfully set up hardware acceleration on different hardware? Please consider contributing your configuration to help others! Everyone's system is different, and community contributions make this wiki more valuable.
 
 You can add your own hardware-specific guide by editing this page and append a new section below.
+
+## Example: Intel iGPU in Incus containers (VA-API + OpenVINO)
+
+Immich runs in two unprivileged [Incus](https://linuxcontainers.org/incus/) system containers on a Debian host — one for `immich-server` (transcoding), one for `immich-machine-learning` (OpenVINO). The host's Intel integrated GPU (a Skylake HD Graphics 530) is passed into both.
+
+### Passing the GPU into the container
+
+Add an Incus `gpu` device of `gputype=physical` (see the [Incus GPU device docs](https://linuxcontainers.org/incus/docs/main/reference/devices_gpu/)). This exposes `/dev/dri/card0` and `renderD128` inside the container. The important part is `gid`: set it to the GID of the `render` group inside that container, so the passed render node is owned by a group the `immich` user belongs to.
+
+```bash
+# GID from inside the target container, not the host
+incus exec immich-ml -- getent group render      # e.g. render:x:991:immich
+incus config device add immich-ml gpu gpu gputype=physical gid=991
+```
+
+On a host with more than one GPU, narrow the device down with a selector such as `pci=`, `id=`, or `vendorid=`/`productid=` so only the intended card is mapped.
+
+### Inside each container
+
+Follow the normal per-workload steps from the sections above, run within the respective container:
+
+- **`immich-server` (transcoding):** install the VA-API driver for the iGPU (`intel-media-va-driver-non-free`) plus `vainfo`, confirm with `vainfo`, then set **Admin Settings → Video Transcoding Settings → Hardware Acceleration** to VA-API.
+- **`immich-machine-learning` (OpenVINO):** install the OpenCL runtime, Intel Graphics Compiler, and Intel Compute Runtime as described under [Intel OpenVINO](#intel-openvino), then set `DEVICE=openvino` and restart the service.

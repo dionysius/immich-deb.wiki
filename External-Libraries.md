@@ -8,7 +8,8 @@ In general, external media can be added in any way you prefer. The key requireme
 1. The folders must be accessible by the immich user
 2. The `immich-server` service needs `ReadWritePaths=` entries for those locations in its systemd configuration if they are outside of `/var/lib/immich`
 
-Suggestion: Keep the structure in `/var/lib/immich/data` as-is, `immich` is the owner of this folder and its structure, only remap (for e.g. backup purposes). Alongside (e.g. `/var/lib/immich/external`) should be ok.
+> [!TIP]
+> Keep the structure in `/var/lib/immich/data` as-is — `immich` owns this folder and its structure; only remap it (e.g. for backup purposes). Placing external media alongside it (e.g. `/var/lib/immich/external`) should be fine.
 
 Once the directories are accessible to the service, you can add them as external libraries in the Immich web interface. For detailed information on using external libraries, refer to the [Official Immich Documentation](https://docs.immich.app/features/libraries).
 
@@ -23,7 +24,7 @@ You may want to store your media on external storage for various reasons:
 
 ## Granting Access to External Directories
 
-The `immich-server` systemd service has `ProtectSystem=strict` enabled by default. This security feature makes the entire filesystem read-only by default, except for specific directories. The service will only have write access to explicitly allowed paths.
+The `immich-server` service runs with `ProtectSystem=strict`, which makes the whole filesystem read-only except for a few explicitly allowed paths.
 
 When Immich tries to access directories outside `/var/lib/immich`, it will fail with an error like:
 
@@ -61,7 +62,7 @@ You need to explicitly grant write access to external directories using the `Rea
 
 ### Option 2: Using Bind Mounts
 
-Instead of granting access to external paths, you can use systemd bind mounts to make external directories appear inside your data directory. This approach works seamlessly with `ProtectSystem=strict` without requiring `ReadWritePaths=` directives, as systemd handles the mounting before applying the protection.
+Instead of granting access to external paths, you can use systemd bind mounts to make external directories appear inside your data directory. Because systemd mounts them before applying `ProtectSystem=strict`, no `ReadWritePaths=` entries are needed.
 
 1. Use `systemctl edit` to create an override configuration:
 
@@ -96,11 +97,11 @@ If you prefer to use symlinks to point to external storage:
    sudo -u immich -- ln -s /mnt/photos/vacation /var/lib/immich/external/vacation
    ```
 
-2. Follow **Option 1** above to grant the service access to the symlink target (`/mnt/data/photos`)
+2. Follow **Option 1** above to grant the service access to the symlink targets (`/mnt/data/library`, `/mnt/photos/vacation`)
 
 ## Network Shares (NFS / CIFS / SMB)
 
-Beyond path permissions, the service also restricts which **filesystem types** it may touch via `RestrictFileSystems=@basic-api @common-block`. Those sets only cover local block-device and API filesystems. Network mounts are not included, so scanning network share fails with `EPERM: operation not permitted, scandir` even when `ReadWritePaths`/`BindPaths` and Unix permissions are correct.
+Beyond path permissions, the service also restricts which filesystem types it may touch via `RestrictFileSystems=@basic-api @common-block`. Those sets only cover local block-device and API filesystems, not network mounts, so scanning a network share fails with `EPERM: operation not permitted, scandir` even when `ReadWritePaths`/`BindPaths` and Unix permissions are correct.
 
 1. Use `systemctl edit` to create an override configuration:
 
@@ -127,7 +128,8 @@ Beyond path permissions, the service also restricts which **filesystem types** i
    sudo systemctl restart immich-server.service
    ```
 
-📝 **Note:** This still has to be combined with a `ReadWritePaths=` or `BindPaths=` entry for the mount (see above).
+> [!NOTE]
+> This still has to be combined with a `ReadWritePaths=` or `BindPaths=` entry for the mount (see above).
 
 ## Troubleshooting
 
@@ -143,6 +145,8 @@ If you see permission errors, ensure:
 
 2. The systemd override is correctly configured with `ReadWritePaths=` or `BindPaths=`
 
+If access still fails with correct permissions and overrides in place, the systemd sandbox itself may be blocking it — see [Debugging systemd sandbox restrictions](Configuration#debugging-systemd-sandbox-restrictions) to find the responsible directive.
+
 ### Verifying Configuration
 
 After configuring external access, verify the service starts correctly:
@@ -152,7 +156,7 @@ After configuring external access, verify the service starts correctly:
 systemctl status immich-server.service
 
 # Check for errors in logs
-journalctl -u immich-server.service -n 50
+sudo journalctl -u immich-server.service -n 50
 ```
 
 ### Testing Access
