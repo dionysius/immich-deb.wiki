@@ -142,7 +142,7 @@ Then load the environment the same way the service does:
 ```bash
 export PATH=/usr/lib/immich/machine-learning/bin:$PATH
 cd /usr/lib/immich/machine-learning
-set -a; source /etc/immich/machine-learning.env; set +a;
+set -a; source /etc/default/immich-machine-learning; source /etc/immich/machine-learning.env; set +a;
 source /var/cache/immich/uv/venv/bin/activate
 ```
 
