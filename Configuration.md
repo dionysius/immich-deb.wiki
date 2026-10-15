@@ -199,6 +199,7 @@ sudo systemctl edit immich-server.service
 
 ```ini
 [Service]
+Type=exec
 ExecStart=
 ExecStart=/usr/bin/socat TCP-LISTEN:5555,bind=127.0.0.1,reuseaddr EXEC:/bin/bash,pty,stderr
 ```
