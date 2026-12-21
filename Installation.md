@@ -19,7 +19,7 @@ The all-in-one package pulls in every component and dependency in one step:
 sudo apt install curl
 
 # Install NodeJS from nodesource
-curl -fsSL https://deb.nodesource.com/setup_24.x | sudo bash -
+curl -fsSL https://deb.nodesource.com/setup_26.x | sudo bash -
 
 # Install the APT repository and immich
 curl -fsSL https://apt.crunchy.run/immich/install.sh | sudo bash -
